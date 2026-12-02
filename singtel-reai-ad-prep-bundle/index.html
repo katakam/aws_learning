@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10-Min Pre-Interview Cheat Sheet — Singtel RE:AI AD Prep</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body data-root-prefix="">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle menu">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">RE</span>
+        <span>Singtel RE:AI — AD Prep</span>
+        <span class="brand-sub">| Vinod Katakam</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input id="global-search" class="search-input" type="search" placeholder="Search all modules..." autocomplete="off" />
+        <span class="search-kbd">/</span>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button">☾ Dark</button>
+    </div>
+  </header>
+  <div id="search-results" class="search-results" role="listbox"></div>
+
+  <div class="layout">
+    <nav id="sidebar" class="sidebar" aria-label="Modules">
+      <div class="sidebar-section">Quick Start</div>
+      <a class="nav-link active" href="index.html"><span class="nav-num">00</span><span>10-Min Cheat Sheet</span></a>
+      <div class="sidebar-section">9 Study Modules</div>
+      <a class="nav-link" href="modules/01-reai-platform-gpu-cloud.html"><span class="nav-num">01</span><span>RE:AI &amp; GPU Cloud</span></a><a class="nav-link" href="modules/02-modern-java-bridge.html"><span class="nav-num">02</span><span>Modern Java (5 → 21+)</span></a><a class="nav-link" href="modules/03-spring-boot-production.html"><span class="nav-num">03</span><span>Spring Boot 3.x</span></a><a class="nav-link" href="modules/04-kafka-event-driven.html"><span class="nav-num">04</span><span>Kafka &amp; Event-Driven</span></a><a class="nav-link" href="modules/05-k8s-private-cloud-gpu.html"><span class="nav-num">05</span><span>K8s &amp; GPU Scheduling</span></a><a class="nav-link" href="modules/06-spa-frontend-api-contracts.html"><span class="nav-num">06</span><span>SPA &amp; API Contracts</span></a><a class="nav-link" href="modules/07-cicd-observability-security-sre.html"><span class="nav-num">07</span><span>CI/CD, SecOps &amp; SRE</span></a><a class="nav-link" href="modules/08-ad-leadership-star.html"><span class="nav-num">08</span><span>AD Leadership &amp; STAR</span></a><a class="nav-link" href="modules/09-rapid-fire-cheatsheet.html"><span class="nav-num">09</span><span>Cheat Sheet &amp; Panel Qs</span></a>
+      <div class="sidebar-progress">
+        <div style="font-weight:600;color:var(--text);">Revision Progress</div>
+        <div id="progress-label">0 mastered</div>
+        <div class="progress-bar-track"><div id="progress-fill" class="progress-bar-fill"></div></div>
+      </div>
+    </nav>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <section class="hero"><div class="hero-meta"><span class="badge badge-core">Singtel RE:AI · Digital InfraCo</span><span class="badge badge-exec">Associate Director, Product Engineering</span><span class="badge badge-superpower">10-Minute Pre-Interview Command Center</span></div><h1>Singtel RE:AI — Associate Director Interview Prep Book</h1><p>Tailored to <strong>Vinod Katakam</strong> (18 yrs distributed systems, Equinix Metal bare-metal/K8s/Kafka, MOH NAD zero-trust GCC CStack/Backstage/MLOps, Juniper). Every question is calibrated for AD-level trade-offs, multi-team governance, Java 5 → 21+ bridging, and GPU/AI private cloud economics.</p></section>
+        <h2 id="module-directory">9-Module Study Roadmap</h2><div class="module-grid"><a class="module-card" href="modules/01-reai-platform-gpu-cloud.html"><div class="module-card-top"><span class="nav-num">Module 01</span><span class="badge badge-core">Core Domain</span></div><h3>Singtel RE:AI Platform &amp; GPU/AI Private Cloud Architecture</h3><p>Control vs data plane separation, multi-tenant GPU isolation, revenue-grade metering/billing, Paragon federation, and Sovereign AI compliance.</p><div class="module-card-foot"><span>10 interactive cards</span><span>20 min</span></div></a><a class="module-card" href="modules/02-modern-java-bridge.html"><div class="module-card-top"><span class="nav-num">Module 02</span><span class="badge badge-bridge">Bridge Priority</span></div><h3>Modern Java (Java 5 → Java 21+ Architectural Bridge)</h3><p>Architectural mastery of Java 8-21+: Streams/ForkJoinPool pitfalls, CompletableFuture, Records, Sealed Classes, Project Loom Virtual Threads, ZGC vs G1GC, and container-aware JVMs.</p><div class="module-card-foot"><span>11 interactive cards</span><span>24 min</span></div></a><a class="module-card" href="modules/03-spring-boot-production.html"><div class="module-card-top"><span class="nav-num">Module 03</span><span class="badge badge-bridge">Bridge Priority</span></div><h3>Spring Boot 3.x in Production &amp; Microservices</h3><p>Auto-configuration &amp; internal starters, IoC/AOP proxy pitfalls, JPA N+1 &amp; HikariCP, K8s probes &amp; graceful shutdown, Resilience4j, OAuth2/OIDC, Micrometer/OTel, and MVC+Loom vs WebFlux.</p><div class="module-card-foot"><span>11 interactive cards</span><span>24 min</span></div></a><a class="module-card" href="modules/04-kafka-event-driven.html"><div class="module-card-top"><span class="nav-num">Module 04</span><span class="badge badge-superpower">Superpower</span></div><h3>Event-Driven Architecture &amp; Kafka at Scale</h3><p>Kafka durability (ISR, acks=all), partition key design, Outbox + idempotency vs EOS, Schema Registry governance, DLTs/retries, multi-tenant quotas, and Spring Kafka patterns.</p><div class="module-card-foot"><span>10 interactive cards</span><span>20 min</span></div></a><a class="module-card" href="modules/05-k8s-private-cloud-gpu.html"><div class="module-card-top"><span class="nav-num">Module 05</span><span class="badge badge-bridge">Superpower + GPU Bridge</span></div><h3>Kubernetes, Private Cloud &amp; GPU Scheduling</h3><p>CRDs/operators, NVIDIA GPU Operator, MIG vs time-slicing vs MPS, Kueue/Volcano gang scheduling vs Slurm, RDMA/InfiniBand, AI storage, and hard vs soft multi-tenancy.</p><div class="module-card-foot"><span>10 interactive cards</span><span>20 min</span></div></a><a class="module-card" href="modules/06-spa-frontend-api-contracts.html"><div class="module-card-top"><span class="nav-num">Module 06</span><span class="badge badge-core">Architectural Oversight</span></div><h3>Modern SPA Frontend Architecture &amp; API Contracts</h3><p>Enterprise cloud portal SPAs, BFF vs API Gateway aggregation, OpenAPI contract-first versioning, OAuth2+PKCE/BFF token security, and modular monolith SPA vs micro-frontends.</p><div class="module-card-foot"><span>9 interactive cards</span><span>16 min</span></div></a><a class="module-card" href="modules/07-cicd-observability-security-sre.html"><div class="module-card-top"><span class="nav-num">Module 07</span><span class="badge badge-superpower">Superpower</span></div><h3>CI/CD, Observability, Security, Compliance &amp; SRE</h3><p>GitOps/ArgoCD progressive delivery, full-stack AI observability (OTel + NVIDIA DCGM + LLM metrics), Zero-Trust/SPIFFE/PDPA/ISO 27001, and incident command/SLOs/GameDays.</p><div class="module-card-foot"><span>10 interactive cards</span><span>20 min</span></div></a><a class="module-card" href="modules/08-ad-leadership-star.html"><div class="module-card-top"><span class="nav-num">Module 08</span><span class="badge badge-exec">Executive Track</span></div><h3>Associate Director Leadership, Multi-Team Delivery &amp; STAR Stories</h3><p>Leading through Team Leads, ARB/RFC governance, matrixed stakeholder alignment, delivery risk &amp; tech debt, plus 8 ready-to-use STAR stories from Vinod&#x27;s CV.</p><div class="module-card-foot"><span>16 interactive cards</span><span>22 min</span></div></a><a class="module-card" href="modules/09-rapid-fire-cheatsheet.html"><div class="module-card-top"><span class="nav-num">Module 09</span><span class="badge badge-exec">10-Min Revision</span></div><h3>Rapid-Fire Cheat Sheet &amp; Strategic Panel Questions</h3><p>1-page Java 5-&gt;21 bridge table, 1-page Spring Boot + Kafka + K8s GPU cheat table, key metrics/proof points, and high-signal questions to ask Singtel RE:AI interviewers.</p><div class="module-card-foot"><span>9 interactive cards</span><span>10 min</span></div></a></div><h2 id="10-minute-pre-interview-cheat-sheet">10-Minute Pre-Interview Cheat Sheet</h2>
+<div class="callout"><strong>Positioning in one breath:</strong> &quot;I&#x27;m a platform architect and engineering leader with 18 years across bare-metal private cloud, Kubernetes, Kafka-based revenue pipelines and zero-trust government cloud. At Singtel RE:AI I would run the Java, Spring Boot, Kafka, Kubernetes and SPA control plane through team leads. It would be metered, tenant-isolated, auditable and sovereign by design.&quot;</div>
+<h3 id="the-6-messages-to-land">The 6 Messages to Land</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Message</th><th>Proof Point (real, from CV)</th></tr></thead><tbody><tr><td>1</td><td>I have built private cloud control planes before</td><td>Equinix Metal: Tinkerbell and Nutanix provisioning, Cluster API and Crossplane K8s provisioning, custom CRD with reconciliation for API gateway provisioning</td></tr><tr><td>2</td><td>Revenue-grade event pipelines are my home turf</td><td>Org-wide multi-tenant Kafka bus with schema compatibility checks and lag monitoring; billing-path log ingestion with no-data-loss and ordering guarantees</td></tr><tr><td>3</td><td>I scale reliability without downtime</td><td>Live monolith at 50,000 calls/sec decomposed with strangler fig and Kafka decoupling; availability 98% to 99.8% with zero downtime</td></tr><tr><td>4</td><td>Sovereign and compliance-first is how I design</td><td>MOH NAD zero-trust EKS on GCC CStack serving 25+ government apps; SPIFFE/SPIRE; 20+ IM8 controls validated</td></tr><tr><td>5</td><td>I lead through leads and govern with guardrails</td><td>Led teams up to 15 at Equinix; 5 to 10 engineer core platform team at MOH NAD; Architecture Review Board member; Backstage with OPA-gated self-service</td></tr><tr><td>6</td><td>I am honest about the bridge and I close it fast</td><td>Java hands-on peak at Java 5, so I frame Java 8 to 21+ and Spring Boot 3.x by architectural impact (Virtual Threads, Records, GC and container memory, Actuator probes)</td></tr></tbody></table></div>
+<h3 id="bridge-gaps-say-this-out-loud">Bridge Gaps: Say This Out Loud</h3>
+<ul><li><strong>Modern Java:</strong> &quot;My hands-on peak was Java 5, so I mandate standards at the architecture level: virtual threads for I/O-bound services, G1/ZGC sizing in containers, records and sealed types for domain contracts, and ArchUnit plus golden templates to enforce it.&quot;</li><li><strong>Spring Boot 3.x:</strong> &quot;I govern it through internal starters, probes and graceful shutdown standards, Micrometer/OTel by default, and Resilience4j guardrails, the same pattern as the MOH common-code library.&quot;</li><li><strong>GPU specifics:</strong> &quot;My scheduler and bare-metal lineage (Juniper device farm, Equinix Metal) maps directly to GPU quota, queueing and MIG/time-slicing policy. I own the control plane and partner with infra specialists on the fabric.&quot;</li></ul>
+<h3 id="the-reai-platform-in-one-glance">The RE:AI Platform in One Glance</h3>
+<div class="diagram-card"><div class="mermaid" data-src="flowchart LR
+    U[&quot;Tenant Users&quot;] --&gt; SPA[&quot;Self-Service SPA&quot;]
+    SPA --&gt; BFF[&quot;BFF and API Gateway&quot;]
+    BFF --&gt; CP[&quot;Control Plane APIs (Java, Spring Boot)&quot;]
+    CP --&gt; K[&quot;Kafka Event Backbone&quot;]
+    CP --&gt; PAR[&quot;Paragon Orchestration&quot;]
+    CP --&gt; K8S[&quot;Kubernetes and GPU Clusters (H100, H200)&quot;]
+    K --&gt; MET[&quot;Metering and Billing Pipeline&quot;]
+    K --&gt; AUD[&quot;Audit and Compliance Store&quot;]
+    PAR --&gt; PART[&quot;Partner GPU Capacity&quot;]">flowchart LR
+    U[&quot;Tenant Users&quot;] --&gt; SPA[&quot;Self-Service SPA&quot;]
+    SPA --&gt; BFF[&quot;BFF and API Gateway&quot;]
+    BFF --&gt; CP[&quot;Control Plane APIs (Java, Spring Boot)&quot;]
+    CP --&gt; K[&quot;Kafka Event Backbone&quot;]
+    CP --&gt; PAR[&quot;Paragon Orchestration&quot;]
+    CP --&gt; K8S[&quot;Kubernetes and GPU Clusters (H100, H200)&quot;]
+    K --&gt; MET[&quot;Metering and Billing Pipeline&quot;]
+    K --&gt; AUD[&quot;Audit and Compliance Store&quot;]
+    PAR --&gt; PART[&quot;Partner GPU Capacity&quot;]</div><div class="diagram-caption">The control plane owns tenancy, quotas, lifecycle and metering. Kafka decouples it from billing and audit so revenue and compliance data stay lossless.</div></div>
+<h3 id="last-minute-checklist">Last-Minute Checklist</h3>
+<ul><li>Lead each answer with the 30-second pitch, then trade-offs, then governance, then proof point.</li><li>Name a metric from your CV in at least every second answer.</li><li>Always tie back to: multi-tenancy, metering accuracy, sovereign AI (PDPA, ISO 27001, IM8), and operational stability.</li><li>Ask the panel at least two questions from Module 09.</li></ul>
+        <div class="pager"><span></span><a class="pager-link" href="modules/01-reai-platform-gpu-cloud.html"><span class="pager-dir">Start Studying →</span><span class="pager-title">Module 01: RE:AI &amp; GPU Cloud</span></a></div>
+      </main>
+    </div>
+
+    <aside class="toc"><div class="toc-title">On This Page</div><ul><li><a href="#module-directory">9-Module Study Roadmap</a></li><li><a href="#10-minute-pre-interview-cheat-sheet">10-Minute Pre-Interview Cheat Sheet</a></li><li class="toc-h3"><a href="#the-6-messages-to-land">The 6 Messages to Land</a></li><li class="toc-h3"><a href="#bridge-gaps-say-this-out-loud">Bridge Gaps: Say This Out Loud</a></li><li class="toc-h3"><a href="#the-reai-platform-in-one-glance">The RE:AI Platform in One Glance</a></li><li class="toc-h3"><a href="#last-minute-checklist">Last-Minute Checklist</a></li></ul></aside>
+  </div>
+</body>
+</html>
