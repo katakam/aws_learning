@@ -1,10 +1,30 @@
 (function () {
   const THEME_KEY = "reai_ad_prep_theme";
   const MASTERED_KEY = "reai_ad_prep_mastered";
+  const AUTH_KEY = "reai_ad_prep_auth";
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function bytesToB64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
 
   function getSavedTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "dark" || saved === "light") return saved;
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+    } catch (_) {}
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";
@@ -192,8 +212,10 @@
       if (!window.location.hash) return;
       const id = window.location.hash.slice(1);
       const el = document.getElementById(id);
-      if (el && el.tagName === "DETAILS") {
-        el.open = true;
+      if (el) {
+        if (el.tagName === "DETAILS") {
+          el.open = true;
+        }
         el.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
@@ -217,16 +239,109 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function getSavedAuth() {
+    try {
+      const raw = sessionStorage.getItem(AUTH_KEY) || localStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveAuth(salt, rawKeyBuf, remember) {
+    const record = JSON.stringify({
+      salt: salt,
+      key: bytesToB64(new Uint8Array(rawKeyBuf))
+    });
+    try {
+      sessionStorage.setItem(AUTH_KEY, record);
+      if (remember) {
+        localStorage.setItem(AUTH_KEY, record);
+      } else {
+        localStorage.removeItem(AUTH_KEY);
+      }
+    } catch (_) {}
+  }
+
+  function clearAuth() {
+    try {
+      sessionStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(AUTH_KEY);
+    } catch (_) {}
+    window.SEARCH_INDEX = [];
+  }
+
+  async function deriveAesKey(password, saltB64, iterations) {
+    const enc = new TextEncoder();
+    const keyMaterial = await window.crypto.subtle.importKey(
+      "raw",
+      enc.encode(password),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    return window.crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: b64ToBytes(saltB64),
+        iterations: iterations || 210000,
+        hash: "SHA-256"
+      },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      true,
+      ["decrypt"]
+    );
+  }
+
+  async function importRawAesKey(keyB64) {
+    return window.crypto.subtle.importKey(
+      "raw",
+      b64ToBytes(keyB64),
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+  }
+
+  async function decryptEnvelope(aesKey, envelope) {
+    const plainBuf = await window.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(envelope.iv) },
+      aesKey,
+      b64ToBytes(envelope.ct)
+    );
+    return new TextDecoder().decode(plainBuf);
+  }
+
+  function bootInteractiveUI() {
     const theme = getSavedTheme();
     applyTheme(theme);
+
+    if (!window.mermaid) {
+      const mScript = document.querySelector('script[src*="mermaid"]');
+      if (mScript) {
+        mScript.addEventListener("load", function () {
+          renderMermaid(document.documentElement.getAttribute("data-theme") || "light");
+        });
+      }
+    }
 
     const toggle = document.getElementById("theme-toggle");
     if (toggle) {
       toggle.addEventListener("click", function () {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        localStorage.setItem(THEME_KEY, next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (_) {}
         applyTheme(next);
+      });
+    }
+
+    const lockBtn = document.getElementById("lock-btn");
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function () {
+        clearAuth();
+        window.location.reload();
       });
     }
 
@@ -235,5 +350,126 @@
     initGlobalSearch();
     initHashOpen();
     initMobileMenu();
+  }
+
+  async function mountDecryptedApp(aesKey, decryptedPageJson) {
+    const pageData = JSON.parse(decryptedPageJson);
+    if (window.ENCRYPTED_SEARCH_INDEX && !window.SEARCH_INDEX) {
+      try {
+        const searchJson = await decryptEnvelope(aesKey, window.ENCRYPTED_SEARCH_INDEX);
+        window.SEARCH_INDEX = JSON.parse(searchJson);
+      } catch (e) {
+        console.error("Failed to decrypt search index:", e);
+        window.SEARCH_INDEX = [];
+      }
+    }
+
+    if (pageData.title) {
+      document.title = pageData.title;
+    }
+
+    const appRoot = document.getElementById("app-root");
+    const gate = document.getElementById("auth-gate");
+    if (appRoot) {
+      appRoot.innerHTML = pageData.body;
+      appRoot.hidden = false;
+    }
+    if (gate) {
+      gate.remove();
+    }
+    document.documentElement.removeAttribute("data-auth-pending");
+    bootInteractiveUI();
+  }
+
+  async function initEncryptedPage(envelopeEl) {
+    let envelope;
+    try {
+      envelope = JSON.parse(envelopeEl.textContent);
+    } catch (e) {
+      document.documentElement.removeAttribute("data-auth-pending");
+      return;
+    }
+
+    const form = document.getElementById("auth-form");
+    const pwInput = document.getElementById("auth-password");
+    const togglePwBtn = document.getElementById("auth-toggle-pw");
+    const rememberCheckbox = document.getElementById("auth-remember");
+    const errorBox = document.getElementById("auth-error");
+    const submitBtn = document.getElementById("auth-submit");
+
+    function showError(msg) {
+      if (!errorBox) return;
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+    }
+
+    if (!window.crypto || !window.crypto.subtle) {
+      document.documentElement.removeAttribute("data-auth-pending");
+      showError(
+        "Web Crypto API requires HTTPS (GitHub Pages) or http://localhost. Run 'python3 -m http.server 8000' locally instead of file://."
+      );
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    // Attempt silent unlock from sessionStorage / localStorage
+    const saved = getSavedAuth();
+    if (saved && saved.salt === envelope.salt && saved.key) {
+      try {
+        const cachedKey = await importRawAesKey(saved.key);
+        const decryptedPageJson = await decryptEnvelope(cachedKey, envelope);
+        await mountDecryptedApp(cachedKey, decryptedPageJson);
+        return;
+      } catch (_) {
+        clearAuth();
+      }
+    }
+
+    document.documentElement.removeAttribute("data-auth-pending");
+    if (pwInput) pwInput.focus();
+
+    if (togglePwBtn && pwInput) {
+      togglePwBtn.addEventListener("click", function () {
+        const show = pwInput.type === "password";
+        pwInput.type = show ? "text" : "password";
+        togglePwBtn.textContent = show ? "Hide" : "Show";
+        togglePwBtn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        pwInput.focus();
+      });
+    }
+
+    if (form && pwInput) {
+      form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        if (errorBox) errorBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Unlocking…";
+        }
+        try {
+          const aesKey = await deriveAesKey(pwInput.value, envelope.salt, envelope.iter);
+          const decryptedPageJson = await decryptEnvelope(aesKey, envelope);
+          const rawKey = await window.crypto.subtle.exportKey("raw", aesKey);
+          saveAuth(envelope.salt, rawKey, !!(rememberCheckbox && rememberCheckbox.checked));
+          await mountDecryptedApp(aesKey, decryptedPageJson);
+        } catch (_) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Unlock";
+          }
+          showError("Incorrect password. Please try again.");
+          pwInput.select();
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const encryptedEl = document.getElementById("encrypted-page");
+    if (encryptedEl) {
+      initEncryptedPage(encryptedEl);
+    } else {
+      bootInteractiveUI();
+    }
   });
 })();
